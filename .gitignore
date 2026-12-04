@@ -1,5 +1,28 @@
+# Dataset & Archives
+data/
+*.zip
+*.tar.gz
+
+# Model Checkpoints & Large Outputs
+results/*.pt
+results/*.pth
+results/*.ckpt
+results/*.onnx
+*.h5
+
+# Python & Virtual Environments
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
 venv/
-.vsidx
+env/
+
+# Jupyter & IDE Files
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# OS Metadata
+.DS_Store
+Thumbs.db

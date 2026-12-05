@@ -7,24 +7,25 @@ from src.dataset import CIFAKEDataset
 from src.perturbations import jpeg_compression, gaussian_blur, gaussian_noise
 
 @torch.no_grad()
-def predict_probs(model, dataloader, device):
+def predict_probs(model, loader, device):
     model.eval()
-    all_probabilities, all_labels = [], []
-    for images, labels in dataloader:
+    all_probabilities = []
+    all_labels = []
+    for images, labels in loader:
         images = images.to(device)
         logits = model(images).squeeze(1)
         probabilities = torch.sigmoid(logits).cpu().numpy()
         all_probabilities.extend(probabilities)
         all_labels.extend(labels.numpy())
+    
     return np.array(all_probabilities), np.array(all_labels, dtype=int)
 
 def compute_metrics(probabilities, labels, threshold=0.5):
     predictions = (probabilities >= threshold).astype(int)
-    return {
-        "f1": float(f1_score(labels, predictions)),
-        "roc_auc": float(roc_auc_score(labels, probabilities)),
-        "confusion_matrix": confusion_matrix(labels, predictions),
-    }
+    f1 = f1_score(labels, predictions)
+    roc_auc = roc_auc_score(labels, probabilities)
+    cm = confusion_matrix(labels, predictions)
+    return f1, roc_auc, cm
 
 def evaluate_all_conditions(model, test_paths, test_labels, image_size, device, batch_size=128):
     transform = transforms.Compose([
@@ -47,14 +48,12 @@ def evaluate_all_conditions(model, test_paths, test_labels, image_size, device, 
     }
 
     results = {}
-    for name, pert_fn in conditions.items():
-        dataset = CIFAKEDataset(test_paths, test_labels, transform=transform, perturbation_fn=pert_fn)
+    for name, fn in conditions.items():
+        dataset = CIFAKEDataset(test_paths, test_labels, transform=transform, perturbation_fn=fn)
         loader = DataLoader(dataset, batch_size=batch_size, shuffle=False, num_workers=0)
         probabilities, labels = predict_probs(model, loader, device)
-        metrics = compute_metrics(probabilities, labels)
-        metrics["probabilities"] = probabilities
-        metrics["labels"] = labels
-        results[name] = metrics
-        print(f"{name:18s} | F1: {metrics['f1']:.4f} | ROC-AUC: {metrics['roc_auc']:.4f}")
+        f1, roc_auc, cm = compute_metrics(probabilities, labels)
+        results[name] = {"f1": f1, "roc_auc": roc_auc, "confusion_matrix": cm}
+        print(f"{name:18s} | F1: {f1:.4f} | ROC-AUC: {roc_auc:.4f}")
 
     return results

@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import torch
 from torch.utils.data import DataLoader
 from torchvision import transforms
+from models.model_resnet import ResNetClassifier
 
 sys.path.append(".")
 from models.model_cnn import CNN
@@ -31,6 +32,34 @@ def plot_metrics_bar(results, title, save_path):
     ax.set_ylim(0, 1.15)
     ax.grid(axis="y", linestyle="--", alpha=0.5)
     ax.legend(loc="upper center", ncol=2)
+
+    for bar in list(bars1) + list(bars2):
+        h = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 0.015, f"{h:.2f}", ha="center", va="bottom", fontsize=8)
+
+    plt.tight_layout()
+    plt.savefig(save_path, dpi=200)
+    plt.close()
+
+def plot_model_comparison(cnn_results, resnet_results, metric_key, metric_label, title, save_path):
+    conditions = list(cnn_results.keys())
+    cnn_scores = [cnn_results[c][metric_key] for c in conditions]
+    resnet_scores = [resnet_results[c][metric_key] for c in conditions]
+
+    x = np.arange(len(conditions))
+    width = 0.38
+
+    fig, ax = plt.subplots(figsize=(12, 5))
+    bars1 = ax.bar(x - width / 2, cnn_scores, width, label="Custom CNN (32x32)")
+    bars2 = ax.bar(x + width / 2, resnet_scores, width, label="ResNet-18 (64x64)")
+
+    ax.set_ylabel(metric_label)
+    ax.set_title(title)
+    ax.set_xticks(x)
+    ax.set_xticklabels(conditions, rotation=30, ha="right")
+    ax.set_ylim(0, 1.22)
+    ax.grid(axis="y", linestyle="--", alpha=0.5)
+    ax.legend(loc="upper right")
 
     for bar in list(bars1) + list(bars2):
         h = bar.get_height()
@@ -122,17 +151,66 @@ def plot_sample_predictions(model, test_paths, test_labels, image_size, device, 
     plt.close()
 
 if __name__ == "__main__":
-    with open(os.path.join("results", "cnn_metrics.json"), "r") as f:
-        results = json.load(f)
-
-    plot_metrics_bar(results, "CNN Performance Across Clean & Perturbed Conditions", os.path.join("results", "cnn_metrics_bar.png"))
-    plot_confusion_matrices(results, ["Clean", "JPEG (Q=30)", "Blur (r=1.0)", "Noise (std=0.10)"], "CNN Confusion Matrices", os.path.join("results", "cnn_confusion_matrices.png"))
-
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = CNN(image_size=32).to(device)
-    model.load_state_dict(torch.load(os.path.join("results", "cnn_best.pt"), map_location=device, weights_only=True))
     test_paths, test_labels = get_file_lists(os.path.join("data", "test"))
 
-    plot_sample_predictions(model, test_paths, test_labels, 32, device, "CNN Sample Predictions (Clean)", os.path.join("results", "cnn_preds_clean.png"))
-    plot_sample_predictions(model, test_paths, test_labels, 32, device, "CNN Sample Predictions (Blur r=1.0)", os.path.join("results", "cnn_preds_blur.png"), perturbation_fn=gaussian_blur(1.0))
+    models_config = [
+        ("cnn", "CNN", lambda: CNN(image_size=32), 32),
+        ("resnet", "ResNet-18", lambda: ResNetClassifier(image_size=64), 64),
+    ]
+
+    loaded_results = {}
+    for prefix, display_name, model_fn, img_size in models_config:
+        metrics_path = os.path.join("results", f"{prefix}_metrics.json")
+        weights_path = os.path.join("results", f"{prefix}_best.pt")
+
+        if not os.path.exists(metrics_path):
+            print(f"Skipping {display_name} ({metrics_path} not found yet)")
+            continue
+
+        with open(metrics_path, "r") as f:
+            results = json.load(f)
+        loaded_results[prefix] = results
+
+        plot_metrics_bar(
+            results,
+            f"{display_name} Performance Across Clean & Perturbed Conditions",
+            os.path.join("results", f"{prefix}_metrics_bar.png"),
+        )
+        plot_confusion_matrices(
+            results,
+            ["Clean", "JPEG (Q=30)", "Blur (r=1.0)", "Noise (std=0.10)"],
+            f"{display_name} Confusion Matrices",
+            os.path.join("results", f"{prefix}_confusion_matrices.png"),
+        )
+
+        if os.path.exists(weights_path):
+            model = model_fn().to(device)
+            model.load_state_dict(torch.load(weights_path, map_location=device, weights_only=True))
+            plot_sample_predictions(
+                model, test_paths, test_labels, img_size, device,
+                f"{display_name} Sample Predictions (Clean)",
+                os.path.join("results", f"{prefix}_preds_clean.png"),
+            )
+            plot_sample_predictions(
+                model, test_paths, test_labels, img_size, device,
+                f"{display_name} Sample Predictions (Blur r=1.0)",
+                os.path.join("results", f"{prefix}_preds_blur.png"),
+                perturbation_fn=gaussian_blur(1.0),
+            )
+
+    if "cnn" in loaded_results and "resnet" in loaded_results:
+        plot_model_comparison(
+            loaded_results["cnn"], loaded_results["resnet"],
+            "f1", "F1 Score",
+            "Custom CNN vs. ResNet-18 — F1 Score Comparison",
+            os.path.join("results", "comparison_f1.png"),
+        )
+        plot_model_comparison(
+            loaded_results["cnn"], loaded_results["resnet"],
+            "roc_auc", "ROC-AUC",
+            "Custom CNN vs. ResNet-18 — ROC-AUC Comparison",
+            os.path.join("results", "comparison_auc.png"),
+        )
+
     print("Saved plots to results/")

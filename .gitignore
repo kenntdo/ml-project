@@ -3,13 +3,10 @@ data/
 *.zip
 *.tar.gz
 
-# Model Checkpoints & Large Outputs
-results/
-results/*.pt
-results/*.pth
-results/*.ckpt
-results/*.onnx
-*.h5
+# Model Checkpoints
+*.pt
+*.pth
+*.ckpt
 
 # Python & Virtual Environments
 __pycache__/

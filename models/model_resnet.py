@@ -4,7 +4,7 @@ from torchvision.models import resnet18, ResNet18_Weights
 
 # Pretrained ResNet-18 for binary classification (REAL vs. FAKE)
 class ResNetClassifier(nn.Module):
-    def __init__(self, image_size=224, dropout=0.3, freeze_backbone=False):
+    def __init__(self, dropout=0.3, freeze_backbone=False):
         super().__init__()
         # Load the pretrained ResNet-18 model with default ImageNet weights
         self.model = resnet18(weights=ResNet18_Weights.DEFAULT)

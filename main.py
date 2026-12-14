@@ -18,29 +18,19 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {device}")
 
 # Runs one full pass over the training set
-def train_one_epoch(model, loader, criterion, optimizer, device, scaler=None):
+def train_one_epoch(model, loader, criterion, optimizer, device):
     model.train()
     total_loss = 0.0
-    use_amp = (device == "cuda") and (scaler is not None)
 
     for batch_idx, (images, labels) in enumerate(loader, start=1):
         images = images.to(device, non_blocking=True)
         labels = labels.to(device, non_blocking=True)
 
-        # Clear old gradients before computing new ones
         optimizer.zero_grad(set_to_none=True)
-        with torch.amp.autocast("cuda", enabled=use_amp):
-            logits = model(images).squeeze(1)
-            loss = criterion(logits, labels)
-
-        # Backprop and update weights (using scaler if mixed precision is on)
-        if use_amp:
-            scaler.scale(loss).backward()
-            scaler.step(optimizer)
-            scaler.update()
-        else:
-            loss.backward()
-            optimizer.step()
+        logits = model(images).squeeze(1)
+        loss = criterion(logits, labels)
+        loss.backward()
+        optimizer.step()
 
         total_loss += loss.item() * labels.size(0)
         if batch_idx % 100 == 0:
@@ -81,14 +71,14 @@ def main():
         image_size = 32
         epochs = 10
         lr = 1e-3
-        model = CNN(image_size=image_size).to(device)
+        model = CNN().to(device)
         optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     else:
         # ResNet-18 setup: freeze backbone first and only train the last layer
         image_size = 64
         epochs = 10
         warmup_epochs = 2
-        model = ResNetClassifier(image_size=image_size, freeze_backbone=True).to(device)
+        model = ResNetClassifier(freeze_backbone=True).to(device)
         optimizer = torch.optim.Adam(model.model.fc.parameters(), lr=1e-3)
 
     train_loader, val_loader, _, (test_paths, test_labels) = get_dataloaders(

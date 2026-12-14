@@ -22,6 +22,7 @@ class CIFAKEDataset(Dataset):
     def __getitem__(self, idx):
         # Load the image and convert it to RGB
         image = Image.open(self.file_paths[idx]).convert("RGB")
+        # Apply perturbation function if provided (e.g., JPEG compression, blur, noise)
         if self.perturbation_fn is not None:
             image = self.perturbation_fn(image)
         if self.transform is not None:
@@ -29,6 +30,7 @@ class CIFAKEDataset(Dataset):
         label = torch.tensor(self.labels[idx], dtype=torch.float32)
         return image, label
 
+# Collects all image file paths and their corresponding labels from the dataset directory
 def get_file_lists(root_dir):
     paths = []
     labels = []
@@ -40,6 +42,7 @@ def get_file_lists(root_dir):
                 labels.append(label_idx)
     return paths, labels
 
+# Builds train, validation, and test DataLoaders with appropriate transformations
 def get_dataloaders(data_dir="data", image_size=32, batch_size=128, num_workers=2):
     train_paths, train_labels = get_file_lists(os.path.join(data_dir, "train"))
     test_paths, test_labels = get_file_lists(os.path.join(data_dir, "test"))
@@ -47,6 +50,7 @@ def get_dataloaders(data_dir="data", image_size=32, batch_size=128, num_workers=
     # Deterministic 85/15 split shared by both team members
     tr_paths, val_paths, tr_labels, val_labels = train_test_split(train_paths, train_labels, test_size=0.15, stratify=train_labels, random_state=42)
 
+    # Resize images, convert to tensor, and normalize using ImageNet mean and std
     transform = transforms.Compose([
         transforms.Resize((image_size, image_size)),
         transforms.ToTensor(),

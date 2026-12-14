@@ -7,12 +7,14 @@ import torch
 from torch.utils.data import DataLoader
 from torchvision import transforms
 
+# Make sure imports from models/ and src/ work when running this file directly
 sys.path.append(".")
 from models.model_cnn import CNN
 from models.model_resnet import ResNetClassifier
 from src.dataset import CIFAKEDataset, get_file_lists
 from src.perturbations import gaussian_blur
 
+# Plots side-by-side F1 and ROC-AUC bars for a single model across all conditions
 def plot_metrics_bar(results, title, save_path):
     conditions = list(results.keys())
     f1_scores = [results[c]["f1"] for c in conditions]
@@ -33,6 +35,7 @@ def plot_metrics_bar(results, title, save_path):
     ax.grid(axis="y", linestyle="--", alpha=0.5)
     ax.legend(loc="upper center", ncol=2)
 
+    # Put the exact score value on top of each bar
     for bar in list(bars1) + list(bars2):
         h = bar.get_height()
         ax.text(bar.get_x() + bar.get_width() / 2, h + 0.015, f"{h:.2f}", ha="center", va="bottom", fontsize=8)
@@ -41,6 +44,7 @@ def plot_metrics_bar(results, title, save_path):
     plt.savefig(save_path, dpi=200)
     plt.close()
 
+# Compares Custom CNN vs. ResNet-18 side-by-side on a chosen metric (F1 or ROC-AUC)
 def plot_model_comparison(cnn_results, resnet_results, metric_key, metric_label, title, save_path):
     conditions = list(cnn_results.keys())
     cnn_scores = [cnn_results[c][metric_key] for c in conditions]
@@ -69,6 +73,7 @@ def plot_model_comparison(cnn_results, resnet_results, metric_key, metric_label,
     plt.savefig(save_path, dpi=200)
     plt.close()
 
+# Plots a 2x2 grid of confusion matrices for 4 selected test conditions
 def plot_confusion_matrices(results, conditions, title, save_path):
     fig, axes = plt.subplots(2, 2, figsize=(8, 8))
     axes = axes.flatten()
@@ -86,6 +91,7 @@ def plot_confusion_matrices(results, conditions, title, save_path):
         ax.set_xlabel("Predicted")
         ax.set_ylabel("Actual")
 
+        # Switch text color to white on darker cells so numbers stay readable
         thresh = cm.max() / 2.0
         for i in range(2):
             for j in range(2):
@@ -97,6 +103,7 @@ def plot_confusion_matrices(results, conditions, title, save_path):
     plt.savefig(save_path, dpi=200)
     plt.close()
 
+# Grabs 4 correct and 4 incorrect test predictions and displays them in a 2x4 grid
 def plot_sample_predictions(model, test_paths, test_labels, image_size, device, title, save_path, perturbation_fn=None):
     torch.manual_seed(42)
     mean = np.array([0.485, 0.456, 0.406])
@@ -154,6 +161,7 @@ if __name__ == "__main__":
     device = "cuda" if torch.cuda.is_available() else "cpu"
     test_paths, test_labels = get_file_lists(os.path.join("data", "test"))
 
+    # Model configs: (file prefix, chart label, model builder, input size)
     models_config = [
         ("cnn", "CNN", lambda: CNN(image_size=32), 32),
         ("resnet", "ResNet-18", lambda: ResNetClassifier(image_size=64), 64),
@@ -172,6 +180,7 @@ if __name__ == "__main__":
             results = json.load(f)
         loaded_results[prefix] = results
 
+        # Generate bar chart and confusion matrices from saved JSON metrics
         plot_metrics_bar(
             results,
             f"{display_name} Performance Across Clean & Perturbed Conditions",
@@ -184,6 +193,7 @@ if __name__ == "__main__":
             os.path.join("results", f"{prefix}_confusion_matrices.png"),
         )
 
+        # Only generate sample prediction grids if the trained .pt weights are present locally
         if os.path.exists(weights_path):
             model = model_fn().to(device)
             model.load_state_dict(torch.load(weights_path, map_location=device, weights_only=True))
@@ -198,7 +208,8 @@ if __name__ == "__main__":
                 os.path.join("results", f"{prefix}_preds_blur.png"),
                 perturbation_fn=gaussian_blur(1.0),
             )
-
+            
+    # Generate side-by-side CNN vs. ResNet-18 plots once both JSON files exist
     if "cnn" in loaded_results and "resnet" in loaded_results:
         plot_model_comparison(
             loaded_results["cnn"], loaded_results["resnet"],

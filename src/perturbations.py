@@ -2,6 +2,7 @@ import io
 import numpy as np
 from PIL import Image, ImageFilter
 
+# Simulates JPEG compression by saving and reloading the image in memory
 def jpeg_compression(quality):
     def _apply(image):
         buf = io.BytesIO()
@@ -10,11 +11,13 @@ def jpeg_compression(quality):
         return Image.open(buf).convert("RGB")
     return _apply
 
+# Applies Gaussian blur to the image using the specified radius
 def gaussian_blur(radius):
     def _apply(image):
         return image.filter(ImageFilter.GaussianBlur(radius=radius))
     return _apply
 
+# Adds random Gaussian noise to pixel values and clips them back to [0, 1]
 def gaussian_noise(std, seed=42):
     rng = np.random.default_rng(seed)
     def _apply(image):

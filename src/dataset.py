@@ -5,8 +5,10 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 
+# Map folder names to binary labels
 LABEL_MAP = {"REAL": 0, "FAKE": 1}
 
+# Custom PyTorch dataset for loading CIFAKE images
 class CIFAKEDataset(Dataset):
     def __init__(self, file_paths, labels, transform=None, perturbation_fn=None):
         self.file_paths = file_paths
@@ -18,6 +20,7 @@ class CIFAKEDataset(Dataset):
         return len(self.file_paths)
 
     def __getitem__(self, idx):
+        # Load the image and convert it to RGB
         image = Image.open(self.file_paths[idx]).convert("RGB")
         if self.perturbation_fn is not None:
             image = self.perturbation_fn(image)

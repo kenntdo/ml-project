@@ -1,27 +1,43 @@
-# CECS 456 Machine Learning Project: AI-Generated Image Detection (CIFAKE)
+# CECS 456 Project 1: AI-Generated Image Detection
 
-Classifier distinguishing real photographs from AI-generated images on the CIFAKE dataset, including evaluation under image perturbations (such as JPEG compression, blur, or noise) and generalization limits across image sources.
+Project for CECS 456 comparing a custom 3-layer CNN (32x32) and a fine-tuned ResNet-18 (64x64) on the CIFAKE dataset. Both models are evaluated on clean test images as well as perturbed images (JPEG compression, Gaussian blur, and Gaussian noise).
 
-## Team & Responsibilities
-- **Member 1:** Kent Do
-- **Member 2:** Son Nguyen
+## Team
+- **Son Nguyen** – Custom CNN (`models/model_cnn.py`), dataset/perturbation pipeline, evaluation scripts, and CNN plots
+- **Kent Do** – ResNet-18 (`models/model_resnet.py`), training loop updates, and comparison plots
 
 ## Dataset
-- **Source:** *CIFAK: Real and AI-Generated Synthetic Images* (Kaggle)
-- **Note:** Keep the dataset folder outside the Git repository (or ignored in `.gitignore`) so large image folders are not committed to GitHub.
+Download the **CIFAKE: Real and AI-Generated Synthetic Images** dataset from Kaggle and extract the `train` and `test` folders into a `data/` folder in the root directory:
 
-## Environment Setup
+- `data/train/REAL` and `data/train/FAKE`
+- `data/test/REAL` and `data/test/FAKE`
+
+Note: `data/` and `.pt` checkpoint files are ignored in `.gitignore` so they aren't pushed to GitHub.
+
+## Setup
+Create a virtual environment and install the dependencies:
+
 ```bash
 python -m venv .venv
-# Windows (Powershell):
+# Windows (PowerShell)
 .venv\Scripts\Activate.ps1
-# Linux / macOS:
+# macOS / Linux
 source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-## Running the Project
-Verify your environment, random seed, and device setup (`cpu`/`cuda`):
+## How to Run
+Train and evaluate either model (saves metrics to `results/<model>_metrics.json` and best weights to `results/<model>_best.pt`):
+
 ```bash
-python main.py
+python main.py --model cnn
+python main.py --model resnet
 ```
+
+Generate the bar charts, confusion matrices, sample prediction grids, and CNN vs. ResNet comparison plots into `results/`:
+
+```bash
+python src/visualize.py
+```
+(You can also run `python -m src.visualize`.)

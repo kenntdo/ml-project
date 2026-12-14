@@ -6,10 +6,10 @@ import matplotlib.pyplot as plt
 import torch
 from torch.utils.data import DataLoader
 from torchvision import transforms
-from models.model_resnet import ResNetClassifier
 
 sys.path.append(".")
 from models.model_cnn import CNN
+from models.model_resnet import ResNetClassifier
 from src.dataset import CIFAKEDataset, get_file_lists
 from src.perturbations import gaussian_blur
 

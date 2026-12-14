@@ -3,7 +3,7 @@ import torch.nn as nn
 
 # Custom 3-layer CNN for binary classification (REAL vs. FAKE)
 class CNN(nn.Module):
-    def __init__(self, image_size=32, dropout=0.3):
+    def __init__(self, dropout=0.3):
         super().__init__()
         # Define a simple CNN architecture with 3 convolutional layers followed by fully connected layers
         self.features = nn.Sequential(

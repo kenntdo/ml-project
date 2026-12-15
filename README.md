@@ -11,8 +11,16 @@ Download Link: [https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-gene
 
 Download the **CIFAKE: Real and AI-Generated Synthetic Images** dataset from Kaggle above and extract the `train` and `test` folders into a `data/` folder in the root directory:
 
-- `data/train/REAL` and `data/train/FAKE`
-- `data/test/REAL` and `data/test/FAKE`
+```text
+ml-project/
+└── data/
+    ├── train/
+    │   ├── REAL/
+    │   └── FAKE/
+    └── test/
+        ├── REAL/
+        └── FAKE/
+```
 
 Note: `data/` and `.pt` checkpoint files are ignored in `.gitignore` so they aren't pushed to GitHub.
 

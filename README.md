@@ -7,7 +7,9 @@ Project for CECS 456 comparing a custom 3-layer CNN (32x32) and a fine-tuned Res
 - **Kent Do** – ImageNet-pretrained ResNet-18 (`models/model_resnet.py`), data loading and splitting (`src/dataset.py`), image perturbations (`src/perturbations.py`), and evaluation metrics (`src/metrics.py`)
 
 ## Dataset
-Download the **CIFAKE: Real and AI-Generated Synthetic Images** dataset from Kaggle and extract the `train` and `test` folders into a `data/` folder in the root directory:
+Download Link: [https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images)  
+
+Download the **CIFAKE: Real and AI-Generated Synthetic Images** dataset from Kaggle above and extract the `train` and `test` folders into a `data/` folder in the root directory:
 
 - `data/train/REAL` and `data/train/FAKE`
 - `data/test/REAL` and `data/test/FAKE`

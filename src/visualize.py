@@ -163,8 +163,8 @@ if __name__ == "__main__":
 
     # Model configs: (file prefix, chart label, model builder, input size)
     models_config = [
-        ("cnn", "CNN", lambda: CNN(image_size=32), 32),
-        ("resnet", "ResNet-18", lambda: ResNetClassifier(image_size=64), 64),
+        ("cnn", "CNN", lambda: CNN(), 32),
+        ("resnet", "ResNet-18", lambda: ResNetClassifier(), 64),
     ]
 
     loaded_results = {}

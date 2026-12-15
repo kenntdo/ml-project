@@ -3,8 +3,8 @@
 Project for CECS 456 comparing a custom 3-layer CNN (32x32) and a fine-tuned ResNet-18 (64x64) on the CIFAKE dataset. Both models are evaluated on clean test images as well as perturbed images (JPEG compression, Gaussian blur, and Gaussian noise).
 
 ## Team
-- **Son Nguyen** – Custom CNN (`models/model_cnn.py`), dataset/perturbation pipeline, evaluation scripts, and CNN plots
-- **Kent Do** – ResNet-18 (`models/model_resnet.py`), training loop updates, and comparison plots
+- **Son Nguyen** – Custom 3-layer CNN (`models/model_cnn.py`), two-stage training loop (`main.py`), and plotting/comparison charts (`src/visualize.py`)
+- **Kent Do** – ImageNet-pretrained ResNet-18 (`models/model_resnet.py`), data loading and splitting (`src/dataset.py`), image perturbations (`src/perturbations.py`), and evaluation metrics (`src/metrics.py`)
 
 ## Dataset
 Download the **CIFAKE: Real and AI-Generated Synthetic Images** dataset from Kaggle and extract the `train` and `test` folders into a `data/` folder in the root directory:
